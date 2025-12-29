@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摄影作品管理与展示</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <div class="title">摄影作品管理与展示</div>
+        <div class="subtitle">数据库设计 + 前端交互示例</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="auth-box">
+        <div class="auth-row">
+          <input id="usernameInput" placeholder="用户名" />
+          <input id="passwordInput" type="password" placeholder="密码" />
+          <button id="loginBtn" class="small">登录</button>
+          <button id="registerBtn" class="small ghost">注册</button>
+          <button id="logoutBtn" class="ghost small" style="display:none;">退出</button>
+        </div>
+        <div class="auth-status" id="authStatus">未登录</div>
+        <div class="auth-hint">示例账号：lin/123456，zhou/123456，tang/123456 | 管理员：admin/admin123</div>
+      </div>
+      <button id="adminPanelBtn" class="ghost" style="display:none;">管理面板</button>
+      <a class="link" href="schema.sql" target="_blank" rel="noopener">数据库设计</a>
+      <a class="link" href="README.md" target="_blank" rel="noopener">使用说明</a>
+    </div>
+  </header>
+
+  <main class="layout dashboard">
+    <section class="panel filters-panel">
+      <div class="panel-title">筛选与统计</div>
+      <div class="filters">
+        <label class="field">
+          <span>关键词</span>
+          <input id="searchInput" type="text" placeholder="标题 / 标签 / 拍摄地" />
+        </label>
+        <label class="field">
+          <span>摄影师</span>
+          <select id="photographerSelect">
+            <option value="">全部摄影师</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>相册</span>
+          <select id="albumSelect">
+            <option value="">全部相册</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>标签</span>
+          <select id="tagSelect">
+            <option value="">全部标签</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>排序</span>
+          <select id="sortSelect">
+            <option value="newest">最新创建</option>
+            <option value="popular">最受欢迎</option>
+            <option value="oldest">拍摄时间最早</option>
+          </select>
+        </label>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="panel gallery-panel">
+      <div class="panel-title">作品展示</div>
+      <div id="photoGrid" class="grid"></div>
+    </section>
+
+    <section class="panel detail-panel">
+      <div class="panel-title">作品详情</div>
+      <div id="detailPanel" class="detail empty">
+        <p>点击作品卡片可查看详细信息与参数。</p>
+      </div>
+    </section>
+
+    <section class="panel form-panel" id="formPanel">
+      <div class="panel-title">新增 / 录入作品</div>
+      <form id="createForm" class="form">
+        <div class="form-row">
+          <label class="field">
+            <span>标题 *</span>
+            <input name="title" required />
+          </label>
+          <label class="field">
+            <span>摄影师 *</span>
+            <input name="photographer" list="photographerList" placeholder="可输入新摄影师姓名" required />
+            <datalist id="photographerList"></datalist>
+          </label>
+          <label class="field">
+            <span>所属相册</span>
+            <select name="albumId">
+              <option value="">可选</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>图片链接 *</span>
+            <input name="url" type="url" placeholder="原图 URL" required />
+          </label>
+          <label class="field">
+            <span>本地图片（可选）</span>
+            <input id="fileInput" type="file" accept="image/*" />
+          </label>
+          <label class="field">
+            <span>缩略图</span>
+            <input name="thumbnailUrl" type="url" placeholder="可选，默认用原图" />
+          </label>
+          <label class="field">
+            <span>标签 (逗号分隔)</span>
+            <input name="tags" placeholder="如：夜景, 城市" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>拍摄时间</span>
+            <input name="takenAt" type="date" />
+          </label>
+          <label class="field">
+            <span>拍摄地点</span>
+            <input name="location" placeholder="城市 / 坐标" />
+          </label>
+          <label class="field">
+            <span>描述</span>
+            <input name="description" placeholder="一句话介绍" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>相机</span>
+            <input name="camera" />
+          </label>
+          <label class="field">
+            <span>镜头</span>
+            <input name="lens" />
+          </label>
+          <label class="field">
+            <span>光圈</span>
+            <input name="aperture" placeholder="如 f/2.8" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field">
+            <span>快门</span>
+            <input name="shutterSpeed" placeholder="如 1/125s" />
+          </label>
+          <label class="field">
+            <span>ISO</span>
+            <input name="iso" type="number" min="0" />
+          </label>
+          <label class="field">
+            <span>初始点赞</span>
+            <input name="likes" type="number" min="0" value="0" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit">保存作品</button>
+          <button type="button" id="clearForm" class="ghost">清空表单</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 管理面板（仅管理员可见） -->
+    <section class="panel admin-panel" id="adminPanel" style="display:none;">
+      <div class="panel-title">后台管理</div>
+      <div class="admin-content">
+        <div class="admin-section">
+          <h3>数据统计</h3>
+          <div id="adminStats" class="admin-stats"></div>
+        </div>
+        
+        <div class="admin-section">
+          <h3>用户管理</h3>
+          <div id="adminUsers" class="admin-list"></div>
+        </div>
+
+        <div class="admin-section">
+          <h3>数据管理</h3>
+          <div class="admin-actions">
+            <button id="adminResetData" class="danger">重置所有数据</button>
+            <button id="adminExportData" class="ghost">导出数据</button>
+            <input type="file" id="adminImportFile" accept=".json" style="display:none;" />
+            <button id="adminImportData" class="ghost">导入数据</button>
+          </div>
+        </div>
+
+        <div class="admin-section">
+          <h3>作品管理</h3>
+          <div id="adminPhotos" class="admin-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>前端数据保存在浏览器 localStorage；可点击“重置示例数据”恢复内置样例。</div>
+    <div>数据库设计文件：schema.sql（SQLite 语法，可适配 MySQL/PostgreSQL）。</div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
